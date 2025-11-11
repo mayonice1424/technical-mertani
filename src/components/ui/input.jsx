@@ -1,26 +1,66 @@
 import * as React from "react";
-
 import { cn } from "@/lib/utils";
+import {
+  AiOutlineLock,
+  AiOutlineEye,
+  AiOutlineEyeInvisible,
+} from "react-icons/ai"; // Importing eye and lock icons
 
-function Input({ className, type, label,placeholder, onChange, value, name }) {
+function Input({
+  className,
+  type,
+  label,
+  placeholder,
+  onChange,
+  value,
+  name,
+  icon,
+}) {
+  // Manage the visibility state of the password, only if the input type is "password"
+  const [isPasswordVisible, setIsPasswordVisible] = React.useState(false);
+
+  // Toggle password visibility
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible((prevState) => !prevState);
+  };
+
+  // Determine input type based on the visibility of the password (only for "password" type)
+  const inputType = type === "password" && isPasswordVisible ? "text" : type;
+
   return (
     <div className="w-full">
-      <label className="font-[family-name:var(--font-family-main)] ">
-        {label}
-      </label>
-      <input
-        type={type}
-        data-slot="input"
-        className={cn(
-          "border-input file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-          "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-          className
+      {label && (
+        <label className="font-[family-name:var(--font-family-main)]">
+          {label}
+        </label>
+      )}
+      <div className="flex items-center border border-input bg-[background-color:var(--color-background-white)] rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:border-input overflow-hidden">
+        {icon && (
+          <span className="flex items-center justify-center px-3">{icon}</span>
         )}
-        placeholder={placeholder}
-        onChange={onChange}
-        value={value}
-        name={name}
-      />
+        <input
+          type={inputType} // Use dynamic type for password visibility only if type is "password"
+          data-slot="input"
+          className={cn(
+            "flex h-9 w-full min-w-0 rounded-md bg-transparent px-3 py-1 text-base transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+            "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 ",
+            className
+          )}
+          placeholder={placeholder}
+          onChange={onChange}
+          value={value}
+          name={name}
+        />
+        {/* Only show password visibility toggle if the input type is "password" */}
+        {type === "password" && (
+          <span
+            className="flex items-center justify-center px-3 cursor-pointer"
+            onClick={togglePasswordVisibility}
+          >
+            {isPasswordVisible ? <AiOutlineEyeInvisible className="text-gray-300 text-lg" /> : <AiOutlineEye className="text-gray-300 text-lg"/>}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

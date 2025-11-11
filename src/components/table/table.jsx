@@ -8,6 +8,8 @@ const SensorDataTable = () => {
   const { sensorData } = useSensorContext();
   const [searchTerm, setSearchTerm] = useState(""); // State to store search input
 
+
+  console.log("Sensor Data in Table:", sensorData);
   // Function to handle search input change
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -16,9 +18,12 @@ const SensorDataTable = () => {
   // Filter sensor data based on search term
   const filteredData = sensorData.filter((sensor) => {
     const sensorNames = {
-      1: "Wind Direction",
-      2: "Water Level",
-      3: "Rainfall",
+      1: "PPM",
+      2: "Suhu Air",
+      3: "PH Air",
+      4: "Suhu Udara",
+      5: "Kelembapan Udara",
+      6: "Intensitas Cahaya",
     };
     const sensorName = sensorNames[sensor.sensorId] || "Unknown Sensor";
     return sensorName.toLowerCase().includes(searchTerm.toLowerCase());
@@ -31,9 +36,12 @@ const SensorDataTable = () => {
       sortable: true,
       cell: (row) => {
         const sensorNames = {
-          1: "Wind Direction",
-          2: "Water Level",
-          3: "Rainfall",
+          1: "PPM",
+          2: "Suhu Air",
+          3: "PH Air",
+          4: "Suhu Udara",
+          5: "Kelembapan Udara",
+          6: "Intensitas Cahaya",
         };
         return sensorNames[row.sensorId] || "Unknown Sensor";
       },

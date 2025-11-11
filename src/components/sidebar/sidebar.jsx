@@ -5,13 +5,22 @@ import "./sidebar.css";
 import { ImProfile } from "react-icons/im";
 import { useNavigate } from "react-router-dom";
 import { useMediaQuery } from "react-responsive";
-import { HiHome } from "react-icons/hi";
+import { ToastContainer, toast } from "react-toastify";
+import { useLoading } from "../../components/loading/loadingContext";
+
 import { TiDeviceDesktop } from "react-icons/ti";
+import { VscSourceControl } from "react-icons/vsc";
 import { useState, useEffect } from "react";
 import IconRendered from "../icon/icon";
+import { CgLogOut } from "react-icons/cg";
+import { BiSolidWidget } from "react-icons/bi";
 const Sidebar = ({ open, data, setOpen }) => {
   const navigate = useNavigate();
+  const { setIsLoading } = useLoading();
   const [activeButton, setActiveButton] = useState("");
+  const [currentTime, setCurrentTime] = useState(
+    new Date().toLocaleTimeString()
+  );
   const capitalizeFirstLetter = (str) => {
     return str.charAt(0).toUpperCase() + str.slice(1);
   };
@@ -51,6 +60,37 @@ const Sidebar = ({ open, data, setOpen }) => {
       return nextActiveButton;
     });
   };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date().toLocaleTimeString());
+    }, 1000);
+
+    return () => clearInterval(interval); // Cleanup the interval on component unmount
+  }, []);
+  const handleLogOut = async () => {
+    try {
+      setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      setTimeout(() => {
+        if (localStorage.getItem("token")) {
+          localStorage.removeItem("token");
+          navigate("/login");
+        } else {
+          toast.error("Error: Token not remove properly.");
+        }
+      }, 4000);
+      toast.success("Logout Successful!");
+    } catch (error) {
+      setIsLoading(false);
+      toast.error("Logout Failed!");
+      console.log(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     // checkToken()
     const storedActivePage = localStorage.getItem("activePage");
@@ -90,24 +130,78 @@ const Sidebar = ({ open, data, setOpen }) => {
   }, [data]);
   return (
     <>
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
       <div
         className={`${
-          open ? "md:w-[20vw]" : "md:w-24"
-        } hidden flex-col duration-500 rounded-tr-md rounded-br-md  md:flex min-h-screen pb-10 bg-[background-color:var(--color-primary)]`}
+          open ? "md:w-[25vw]" : "md:w-24"
+        } hidden flex-col duration-500 rounded-tr-md rounded-br-md  md:flex min-h-screen pb-10 bg-gradient-to-b from-green-900 to-teal-900`}
       >
-        <div className="w-[100%] items-start  rounded-tr-md rounded-br-md content-center justify-evenly pt-10 bg-[background-color:var(--color-primary)] flex">
-          <div className="w-56 h-24 content-center items-center flex">
-            <div className="flex w-full  justify-center items-center">
+        <div
+          className={`w-[100%] py-2 ${
+            open ? "md:px-5" : "px-0"
+          } items-start  rounded-tr-md rounded-br-md content-center flex-col justify-evenly ${
+            open ? "pt-5" : "pt-10"
+          }  flex`}
+        >
+          <div
+            className={`${
+              open ? "h-28" : "h-12"
+            } w-full  flex-row justify-between  content-center items-center flex`}
+          >
+            <div
+              className={`${
+                open ? "w-1/2 " : "w-full"
+              } flex justify-center items-center`}
+            >
               <img
                 src={open ? "/logo.png" : "/logo.png"}
-                className={open ? "w-1/2" : "w-1/2"}
+                className={`${
+                  open ? "w-3/4" : "w-1/2"
+                } shadow-green-500/50 drop-shadow-[0_0_10px_rgba(0,120,0,0.5)]`}
               />
+            </div>
+            <div
+              className={`${
+                open ? "w-full text-xl text-white" : "hidden"
+              } flex flex-col items-center justify-start text-start`}
+            >
+              <div className="text-start">
+                <h1 className="text-xl font-bold  bg-clip-text bg-gradient-to-r from-teal-400 to-white shadow-lg shadow-teal-500/50 hover:shadow-2xl hover:text-teal-200 transition-all duration-500 transform hover:scale-110">
+                  SMK SPP LAMPUNG
+                </h1>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className={`pt-5 ${open ? "flex" : "hidden"} px-5`}>
+          <div className="bg-green-950/40  backdrop-blur-sm rounded-lg w-full py-2 border border-green-700/30">
+            <div className="grid grid-cols-3 gap-2 px-3 ">
+              <div className="text-md text-green-300 flex justify-start text-start items-center">
+                Last Updated{" "}
+              </div>
+              <div className="text-md mx-1  text-white flex justify-start text-center items-center">
+                :
+              </div>
+              <div className="text-md  text-white flex justify-start text-end items-center">
+                {currentTime}
+              </div>
             </div>
           </div>
         </div>
         <ul
-          className={`menu flex flex-col w-[100%]  ${
-            open ? "items-end relative px-2" : "items-center"
+          className={`menu gap-y-5 flex flex-col w-[100%]  ${
+            open ? "items-end relative px-5" : "items-center"
           }  content-center justify-between md:mt-10 lg:mt-8`}
         >
           {data &&
@@ -125,17 +219,17 @@ const Sidebar = ({ open, data, setOpen }) => {
                     : "md:w-[60%]"
                 } content-center  items-center ${
                   open
-                    ? "md:py-9 justify-evenly"
-                    : "md:py-6  rounded-full mt-3 justify-center"
+                    ? "md:py-7 justify-evenly"
+                    : "md:py-7  rounded-full mt-3 justify-center"
                 } md:h-6  ${
                   activeButton === item.name &&
                   activeButton !== "Profile" &&
                   open
-                    ? "bg-[#06ABAA]  "
+                    ? "bg-green-500  "
                     : activeButton === item.name &&
                       activeButton !== "Profile" &&
                       !open
-                    ? "bg-[#06ABAA]"
+                    ? "bg-green-500"
                     : ""
                 } cursor-pointer`}
               >
@@ -144,7 +238,7 @@ const Sidebar = ({ open, data, setOpen }) => {
                     activeButton === item.name ? "text-white" : "text-white"
                   }`}
                 >
-                  <IconRendered iconSet="fa" iconName={item.icon} />
+                  <IconRendered iconSet="bi" iconName={item.icon} />
                 </div>
                 <div
                   className={`w-full pl-5 ${open ? "md:flex" : "md:hidden"}`}
@@ -165,15 +259,15 @@ const Sidebar = ({ open, data, setOpen }) => {
                 : "md:w-[60%]"
             } content-center  items-center ${
               open
-                ? "md:py-9 justify-evenly"
-                : "md:py-6  rounded-full mt-3 justify-center"
+                ? "md:py-7 justify-evenly"
+                : "md:py-7  rounded-full mt-3 justify-center"
             } md:h-6  ${
               activeButton === "Dashboard" && activeButton !== "Profile" && open
-                ? "bg-[#06ABAA]"
+                ? "bg-green-500"
                 : activeButton === "Dashboard" &&
                   activeButton !== "Profile" &&
                   !open
-                ? "bg-[#06ABAA]"
+                ? "bg-green-500"
                 : ""
             } cursor-pointer`}
           >
@@ -182,7 +276,7 @@ const Sidebar = ({ open, data, setOpen }) => {
                 activeButton === "Dashboard" ? "text-white" : "text-[#cbcbcb]"
               }`}
             >
-              <HiHome />
+              <BiSolidWidget />
             </div>
             <div className={`w-full pl-5 ${open ? "md:flex" : "md:hidden"}`}>
               <h1
@@ -196,8 +290,8 @@ const Sidebar = ({ open, data, setOpen }) => {
           </li>
           <li
             onClick={() => {
-              handleButtonClick(`/table`);
-              const route = "table";
+              handleButtonClick(`/monitoring`);
+              const route = "monitoring";
               navigate(`/${route}`);
             }}
             className={`flex flex-row ${
@@ -206,23 +300,23 @@ const Sidebar = ({ open, data, setOpen }) => {
                 : "md:w-[60%]"
             } content-center  items-center ${
               open
-                ? "md:py-9 justify-evenly"
-                : "md:py-6  rounded-full mt-3 justify-center"
+                ? "md:py-7 justify-evenly"
+                : "md:py-7  rounded-full mt-3 justify-center"
             } md:h-6  ${
-              activeButton === "Table" &&
+              activeButton === "Monitoring" &&
               activeButton !== "Profile" &&
               open
-                ? "bg-[#06ABAA]"
-                : activeButton === "Table" &&
+                ? "bg-green-500"
+                : activeButton === "Monitoring" &&
                   activeButton !== "Profile" &&
                   !open
-                ? "bg-[#06ABAA]"
+                ? "bg-green-500"
                 : ""
             } cursor-pointer`}
           >
             <div
               className={`text-3xl ${
-                activeButton === "Table"
+                activeButton === "Monitoring"
                   ? "text-[#ffffff]"
                   : "text-[#cbcbcb]"
               }`}
@@ -232,19 +326,19 @@ const Sidebar = ({ open, data, setOpen }) => {
             <div className={`w-full pl-5 ${open ? "md:flex" : "md:hidden"}`}>
               <h1
                 className={`text-2xl z-[1] ${
-                  activeButton === "Table"
+                  activeButton === "Monitoring"
                     ? "text-[#ffffff]"
                     : "text-[#cbcbcb]"
                 } `}
               >
-                {"Table"}
+                {"Monitoring"}
               </h1>
             </div>
           </li>
-           <li
+          <li
             onClick={() => {
-              handleButtonClick(`/grafik`);
-              const route = "grafik";
+              handleButtonClick(`/controlling`);
+              const route = "controlling";
               navigate(`/${route}`);
             }}
             className={`flex flex-row ${
@@ -253,42 +347,58 @@ const Sidebar = ({ open, data, setOpen }) => {
                 : "md:w-[60%]"
             } content-center  items-center ${
               open
-                ? "md:py-9 justify-evenly"
-                : "md:py-6  rounded-full mt-3 justify-center"
+                ? "md:py-7 justify-evenly"
+                : "md:py-7  rounded-full mt-3 justify-center"
             } md:h-6  ${
-              activeButton === "Grafik" &&
+              activeButton === "Controlling" &&
               activeButton !== "Profile" &&
               open
-                ? "bg-[#06ABAA]"
-                : activeButton === "Grafik" &&
+                ? "bg-green-500"
+                : activeButton === "Controlling" &&
                   activeButton !== "Profile" &&
                   !open
-                ? "bg-[#06ABAA]"
+                ? "bg-green-500"
                 : ""
             } cursor-pointer`}
           >
             <div
               className={`text-3xl ${
-                activeButton === "Grafik"
+                activeButton === "Controlling"
                   ? "text-[#ffffff]"
                   : "text-[#cbcbcb]"
               }`}
             >
-              <TiDeviceDesktop />
+              <VscSourceControl />
             </div>
             <div className={`w-full pl-5 ${open ? "md:flex" : "md:hidden"}`}>
               <h1
                 className={`text-2xl z-[1] ${
-                  activeButton === "Grafik"
+                  activeButton === "Controlling"
                     ? "text-[#ffffff]"
                     : "text-[#cbcbcb]"
                 } `}
               >
-                {"Grafik"}
+                {"Controlling"}
               </h1>
             </div>
           </li>
         </ul>
+        <div className="h-full flex justify-end flex-col px-5">
+          <div
+            onClick={(e) => {
+              e.preventDefault();
+              handleLogOut();
+            }}
+            className="w-full flex px-6 py-5 border-t-2 border-t-green-700 text-gray-300 hover:text-white duration-300  cursor-pointer"
+          >
+            <div className={`text-3xl `}>
+              <CgLogOut />
+            </div>
+            <div className={`w-full pl-5 ${open ? "md:flex" : "md:hidden"}`}>
+              <h1 className={`text-2xl `}>Log Out</h1>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );

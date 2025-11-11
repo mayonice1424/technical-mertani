@@ -82,16 +82,19 @@ const Grafik = () => {
 
   // Sensor options for ShadCN UI Select
   const sensorOptions = [
-    { value: "1", label: "Wind Direction" },
-    { value: "2", label: "Water Level" },
-    { value: "3", label: "Rainfall" },
+    { value: "1", label: "PPM" },
+    { value: "2", label: "Suhu Air" },
+    { value: "3", label: "PH Air" },
   ];
 
   // Create a mapping for sensor names based on the selected sensor value
   const sensorNames = {
-    1: "Wind Direction",
-    2: "Water Level",
-    3: "Rainfall",
+    1: "PPM",
+    2: "Suhu Air",
+    3: "PH Air",
+    4: "Suhu Udara",
+    5: "Kelembapan Udara",
+    6: "Intensitas Cahaya",
   };
 
   // Prepare chart data
@@ -150,7 +153,6 @@ const Grafik = () => {
       <div className="w-full h-full flex-col px-10 flex justify-start items-start">
         <div className="w-full h-full mb-5 overflow-y-auto px-5 bg-white">
           <h2 className="text-xl font-semibold mb-4">Select Sensor and Date</h2>
-
           {/* Sensor Selector using ShadCN UI Select */}
           <div className="w-full flex items-center gap-x-4">
             <Select onValueChange={handleSensorChange}>

@@ -8,8 +8,11 @@ import {
   useLoading,
 } from "./components/loading/loadingContext";
 import Lottie from "react-lottie";
+import { Login } from "./page/login/login";
 import loadingAnimation from "./assets/loading.json";
 import Grafik from "./page/monitoring/monitoring";
+import { LoginProvider } from "./components/loginContext/loginContext";
+import { ModalProvider } from "./components/modal/modalContext";
 
 function App() {
   return (
@@ -39,11 +42,21 @@ function AppRoutes() {
         </div>
       )}
       <Routes>
+        <Route
+          path="/login"
+          element={
+            <LoginProvider>
+              <ModalProvider>
+                <Login />
+              </ModalProvider>
+            </LoginProvider>
+          }
+        />
         <Route path="/" element={<Board />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/table" element={<Feeder />} />
-          <Route path="/grafik" element={<Grafik />} />
+          <Route path="/monitoring" element={<Feeder />} />
+          <Route path="/controlling" element={<Grafik />} />
         </Route>
       </Routes>
     </>

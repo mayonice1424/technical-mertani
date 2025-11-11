@@ -98,7 +98,10 @@ const ValueSensorFeeder = ({
         message: "get detail sensor data successful",
         data: {
           sensorId: id,
-          value: Math.floor(Math.random() * (50 - 10 + 1)) + 10 || 0, // Random value between 10 and 50
+          value:
+            typeSensor === 2
+              ? Math.floor(Math.random() * (15 - 0 + 1)) // Random value between 0 and 14
+              : Math.floor(Math.random() * (50 - 10 + 1)) + 10,
           status: "online",
           createdAt: new Date().toISOString(),
         },
@@ -120,7 +123,7 @@ const ValueSensorFeeder = ({
   }, []);
   return (
     <>
-      <div className="py-2 flex justify-center flex-col gap-y-2 items-center">
+      <div className="py-1 flex justify-center flex-col gap-y-1 items-center">
         {(typeSensor == 1 && <CircularProgress progress={progress} />) ||
           (typeSensor == 2 && (
             <div
@@ -129,7 +132,8 @@ const ValueSensorFeeder = ({
               } `}
               style={{ height: 120 }}
             >
-              {progress == undefined ? 0 : progress}°
+              {progress == undefined ? 0 : progress}
+              <span className="text-4xl">pH</span>
             </div>
           )) ||
           (typeSensor == 3 && (
@@ -140,20 +144,20 @@ const ValueSensorFeeder = ({
               style={{ height: 120 }}
             >
               {progress == undefined ? 0 : `${progress}`}
-              <span className="text-2xl">{typeSensorDetail}</span>
+              <span className="text-4xl">{typeSensorDetail}</span>
             </div>
           ))}
-        <div>
-          <p className="text-xs font-normal">
+        <div className="w-full text-center ">
+          <p className="text-lg font-normal">
             Diperbarui :{" "}
-            {moment(dataValue?.createdAt).utcOffset(14).format("llll")}
+            {moment(dataValue?.createdAt).format("llll")}
           </p>
         </div>
-        <div>
-          <p className={`text-sm font-medium `}>
+        <div className="w-full text-center">
+          <p className={`text-lg font-medium `}>
             Status :
             <span
-              className={`text-xs font-semibold  ${
+              className={`text-lg font-semibold  ${
                 dataValue?.status == "online"
                   ? "text-green-500"
                   : "text-red-500"

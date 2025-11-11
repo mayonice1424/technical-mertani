@@ -139,8 +139,8 @@ const Navbar = ({ open, setOpen, data }) => {
             />
           </div>
           <div className="ml-16">
-            <h1 className="text-2xl font-semibold text-[#737373]">
-              {activeButton}
+            <h1 className="text-2xl font-normal text-[#737373]">
+              {activeButton === "Dashboard" ? "Environtment Dashboard" : activeButton}
             </h1>
           </div>
         </div>
